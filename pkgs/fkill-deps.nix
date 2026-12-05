@@ -41,5 +41,5 @@ pkgs.stdenv.mkDerivation {
   '';
 
   outputHashMode = "recursive";
-  outputHash = "sha256-e6J0OxyUm6gP35ArkRkvmpJQ/3OeeHzUN2FM6Fp5Pao=";
+  outputHash = "sha256-xfGUuCNSshOrk6fbBZwWBPDnAEXK5JwanvF9n22COjI=";
 }
