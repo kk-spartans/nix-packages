@@ -17,6 +17,7 @@ pkgs.rustPlatform.buildRustPackage rec {
     [
       openssl
       sqlite
+      zstd
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [ libiconv ];
 
