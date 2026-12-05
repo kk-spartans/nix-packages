@@ -7,9 +7,11 @@
 let
   cfg = config.programs.hf;
 
-  completion = shell: pkgs.runCommand "hf-${shell}-completion" { } ''
-    ${lib.getExe pkgs.hf} --show-completion ${shell} > $out
-  '';
+  completion =
+    shell:
+    pkgs.runCommand "hf-${shell}-completion" { } ''
+      SHELL=${shell} ${lib.getExe pkgs.hf} --show-completion > $out
+    '';
 in
 {
   options.programs.hf = {
