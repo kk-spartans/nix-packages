@@ -86,12 +86,7 @@ jobs:
           # Regenerate the hashed lock first so the FOD stays reproducible.
           v=$(latest_pypi hf)
           if [ -n "$v" ] && [ "$v" != "null" ]; then
-            cat > pkgs/hf.in <<EOF
-hf==${v}
-huggingface-hub==${v}
-hf-transfer==0.1.9
-hf-xet==1.7.0
-EOF
+            printf '%s\n' "hf==${v}" "huggingface-hub==${v}" "hf-transfer==0.1.9" "hf-xet==1.7.0" > pkgs/hf.in
             nix run nixpkgs#uv -- pip compile \
               --python-version 3.12 \
               --python-platform x86_64-unknown-linux-gnu \
