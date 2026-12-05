@@ -20,7 +20,7 @@ pkgs.rustPlatform.buildRustPackage rec {
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [ libiconv ];
 
-  nativeBuildInputs = with pkgs; [ perl ];
+  nativeBuildInputs = with pkgs; [ pkg-config perl ];
 
   meta.mainProgram = "tokscale";
 }
