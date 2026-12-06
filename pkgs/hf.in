@@ -1,4 +1,2 @@
-hf==2.4.0
-huggingface-hub==2.4.0
-hf-transfer==0.1.9
-hf-xet==1.7.0
+hf==2.6.0
+huggingface-hub==2.6.0

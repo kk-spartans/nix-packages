@@ -12,17 +12,17 @@ let
 in
 (pkgs.buildGoModule.override { inherit go; }) rec {
   pname = "discrawl";
-  version = "0.20.0-unstable-2026-11-10";
+  version = "0.22.0-unstable-2026-12-06";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "discrawl";
-    rev = "67498950dbea3e8055a3590aa9fde1cf0ff762d9";
-    hash = "sha256-d6sPIdjEIwhG6ope2t8eg/110OvDPLGuWVD8taFem38=";
+    rev = "a6be5472dbbb5c9220552157fba8ea51394a451f";
+    hash = "sha256-R6cesDFzCHDxfO6HUI5qbXzKrYErGIY5YFugz0O0XUA=";
   };
 
   subPackages = [ "cmd/discrawl" ];
-  vendorHash = "sha256-mbcdWmJxXu2ALEgimRmqdYLYiYqUcweFicVDRR5wnf4=";
+  vendorHash = "sha256-0YF2Du2DQYYeqIYL/NbZiqQ5A+wwCUiobn0uF7VQgNU=";
 
   # Upstream resolves the version from this linker var and falls back to
   # "devel"; without it `discrawl --version` prints "devel".

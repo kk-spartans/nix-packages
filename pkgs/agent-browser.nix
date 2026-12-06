@@ -1,11 +1,11 @@
 { pkgs }:
 pkgs.rustPlatform.buildRustPackage rec {
   pname = "agent-browser";
-  version = "0.42.0";
+  version = "0.45.0";
 
   src = pkgs.fetchurl {
     url = "https://github.com/vercel-labs/agent-browser/archive/v${version}.tar.gz";
-    hash = "sha256-8lM+8RGXqIMA76wA6Mx2uO++79HgUy36vNUNzzcADow=";
+    hash = "sha256-XiouLt2a6Hqfkto07O4C70KZ7hwKjL664bfWPFYda6k=";
   };
 
   buildAndTestSubdir = "cli";
@@ -20,7 +20,7 @@ pkgs.rustPlatform.buildRustPackage rec {
 
   doCheck = false;
 
-  cargoHash = "sha256-XPK4t+HjKkYcxbcqU1C8407iMyyZ58+w2HMbcdeEIKI=";
+  cargoHash = "sha256-suI/aRLanHNLoDip5bm5DHY/PZT9UcRo6LswmmVSJhA=";
 
   nativeBuildInputs = with pkgs; [ makeWrapper ];
 

@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  version = "0.15.3";
+  version = "0.16.7";
   target = if pkgs.stdenv.hostPlatform.isAarch64 then "linux-arm64" else "linux-x64";
 in
 pkgs.stdenv.mkDerivation {
@@ -15,7 +15,7 @@ pkgs.stdenv.mkDerivation {
     else
       pkgs.fetchurl {
         url = "https://github.com/zenbu-labs/terminal-browser/releases/download/v${version}/terminal-browser-linux-x64.tar.gz";
-        hash = "sha256-JE6ZW1VO2yn2bPB/f4MKdoha5qb6Iz3sU5gL+wpQlUE=";
+        hash = "sha256-OT0X/aqrLyV/uGXz89M+giN3KvUDppVnkDA52hMeJbI=";
       };
 
   sourceRoot = "terminal-browser";

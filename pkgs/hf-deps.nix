@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  version = "2.4.0";
+  version = "2.6.0";
 in
 pkgs.stdenv.mkDerivation {
   pname = "hf-deps";
@@ -36,5 +36,5 @@ pkgs.stdenv.mkDerivation {
   installPhase = "true";
 
   outputHashMode = "recursive";
-  outputHash = "sha256-NSwxa/8Xp2Psa+C0Du583/+UC5BvDrIrRZn6iCNo/2Y=";
+  outputHash = "sha256-qKrDUtg0z1oVoBLzOhYfgb4aUk624X6u7+JnIt0Rhmc=";
 }

@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  version = "0.17.0";
+  version = "0.19.0";
 in
 pkgs.stdenv.mkDerivation {
   pname = "portless-deps";
@@ -8,7 +8,7 @@ pkgs.stdenv.mkDerivation {
 
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/portless/-/portless-${version}.tgz";
-    hash = "sha256-NfloyjjU9h7yw5BdX0BEbuExbEA693l/iKwNJcG9uEs=";
+    hash = "sha256-N0DHUs5mD9aFsT9eOLzNBDmz7pBB0rXeX/GgVz5K06g=";
   };
 
   nativeBuildInputs = [ pkgs.bun ];
@@ -37,5 +37,5 @@ pkgs.stdenv.mkDerivation {
   '';
 
   outputHashMode = "recursive";
-  outputHash = "sha256-JJlLSzVTBIGkfXRqgLXAftg0Uk8Sp+U0pzjbu8NAhUk=";
+  outputHash = "sha256-SOKBIdYUOf2ONQSca78D6V8SlsIMmSplsH8IPmmocXA=";
 }
