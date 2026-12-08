@@ -1,13 +1,13 @@
 { pkgs }:
 (pkgs.buildGoModule.override { go = pkgs.go_1_27; }) {
   pname = "wacli";
-  version = "0.27.0-unstable-2026-12-06";
+  version = "0.27.0-unstable-2026-12-07";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "wacli";
-    rev = "7af3255508e80170921dbebceda6eb3b4d0197cc";
-    hash = "sha256-0aiiwmHnCv46B5jBzDccBC6XOvNy3h7N4NF7RgQIZwY=";
+    rev = "8d849279910eda1aca6c0e3c76a27f59449cd385";
+    hash = "sha256-lI0iRzisAU32oqishKTgsZiPGqRCy77xhaol1hoMXnA=";
   };
 
   subPackages = [ "cmd/wacli" ];
