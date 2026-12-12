@@ -6,14 +6,14 @@
 }:
 stdenv.mkDerivation rec {
   pname = "t3-unwrapped";
-  version = "0.1.16-nightly.20261212.6093";
+  version = "0.1.17-nightly.20261212.6120";
 
   # Upstream publishes the self-contained CLI as a release archive. The npm
   # packages are just launchers (0.1.x even downloads this archive at runtime),
   # so the archive is the real artifact.
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/t3-${version}-linux-x64.tar.gz";
-    hash = "sha256-CjjQ/hpGlEbViN7kcyYgoAy950tp1Y/p5P5alUV898s=";
+    hash = "sha256-7cFqS4BtjVXBrHVfZMc2+y4lIWkOeWsKf9S5NTPHY2I=";
   };
 
   sourceRoot = "t3-${version}-linux-x64";
