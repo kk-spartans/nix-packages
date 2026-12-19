@@ -17,12 +17,12 @@ in
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "discrawl";
-    rev = "15555fba5e0418aa4caf863e4533aaf9141e7276";
-    hash = "sha256-RY5+2eyFb7cyoUg7bYo5HEyES+ctVZYRF4yX8BopBc4=";
+    rev = "22ffbef30f18318a33bdb5b5e465b47295e6dedf";
+    hash = "sha256-6hRXDKKdYtPDV2IoC1RLzfhJqvLtKeXZ4uCRphdnubA=";
   };
 
   subPackages = [ "cmd/discrawl" ];
-  vendorHash = "sha256-ve4QdTDS+wWSNOhQSvPh9Cp6KTpnY/hm6+GZvdFI9vM=";
+  vendorHash = "sha256-48eM+BMfMutH9V/U9VgqVg55uWoVqsrT8QcVWFo192I=";
 
   # Upstream resolves the version from this linker var and falls back to
   # "devel"; without it `discrawl --version` prints "devel".
