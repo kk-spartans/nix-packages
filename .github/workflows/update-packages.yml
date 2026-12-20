@@ -76,12 +76,43 @@ jobs:
             nix-update --flake terminal-browser-aarch64 --version "$tb"
           fi
 
+          # Regenerate a pinned bun.lock from the upstream npm tarball so the
+          # *-deps FOD stays reproducible as dependencies move.
+          regen_bun_lock() {
+            local pkg="$1" version="$2" out="$3" patch="$4"
+            local tmp
+            tmp=$(mktemp -d)
+            curl -fsSL "https://registry.npmjs.org/${pkg}/-/${pkg##*/}-${version}.tgz" -o "$tmp/pkg.tgz" || return 1
+            mkdir -p "$tmp/src" "$tmp/home"
+            tar -xzf "$tmp/pkg.tgz" -C "$tmp/src" --strip-components=1 || return 1
+            if [ "$patch" = "t1code" ]; then
+              sed -i 's/"effect": "catalog:"/"effect": "4.0.0-beta.73"/' "$tmp/src/package.json" || return 1
+            fi
+            ( cd "$tmp/src" && HOME="$tmp/home" nix run nixpkgs#bun -- install --lockfile-only --ignore-scripts --save-text-lockfile --no-audit --no-fund ) >/dev/null || return 1
+            cp "$tmp/src/bun.lock" "$out" || return 1
+            rm -rf "$tmp"
+          }
+
           # npm tarballs: the *-deps FOD owns version + src hash + outputHash.
-          for spec in fkill:fkill-cli portless:portless t1code:@maria_rcks/t1code; do
-            attr="${spec%%:*}"
-            pkg="${spec#*:}"
+          # spec = attr:pkg[:lockfile[:patch]]
+          for spec in \
+            "fkill:fkill-cli:pkgs/fkill-bun.lock" \
+            "portless:portless" \
+            "t1code:@maria_rcks/t1code:pkgs/t1code-bun.lock:t1code"; do
+            IFS=: read -r attr pkg lock patch <<< "$spec"
             v=$(latest_npm "$pkg")
-            [ -n "$v" ] && [ "$v" != "null" ] && nix-update --flake "$attr-deps" --version "$v" --build
+            [ -n "$v" ] && [ "$v" != "null" ] || continue
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' "pkgs/${attr}-deps.nix")
+            if [ -n "$lock" ] && [ "$v" != "$cur" ]; then
+              if regen_bun_lock "$pkg" "$v" "$lock" "$patch"; then
+                echo "regenerated $lock for $pkg $v"
+              else
+                echo "::error::failed to regenerate $lock for $pkg $v"
+                failed=1
+                continue
+              fi
+            fi
+            nix-update --flake "$attr-deps" --version "$v" --build
           done
 
           # PyPI: hf pins hf + huggingface-hub to the same version.
