@@ -116,21 +116,30 @@ jobs:
           done
 
           # PyPI: hf pins hf + huggingface-hub to the same version.
-          # Regenerate the hashed lock first so the FOD stays reproducible.
+          # Regenerate the hashed lock first so the FOD stays reproducible, but
+          # only when hf itself moves so transitive drift doesn't rot the hash.
           v=$(latest_pypi hf)
           if [ -n "$v" ] && [ "$v" != "null" ]; then
-            printf '%s\n' "hf==${v}" "huggingface-hub==${v}" > pkgs/hf.in
-            if nix run nixpkgs#uv -- pip compile \
-              --python-version 3.12 \
-              --python-platform x86_64-unknown-linux-gnu \
-              --only-binary :all: \
-              --generate-hashes \
-              -o pkgs/hf-requirements.txt \
-              pkgs/hf.in; then
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' pkgs/hf-deps.nix)
+            ok=1
+            if [ "$v" != "$cur" ]; then
+              printf '%s\n' "hf==${v}" "huggingface-hub==${v}" > pkgs/hf.in
+              if nix run nixpkgs#uv -- pip compile \
+                --python-version 3.12 \
+                --python-platform x86_64-unknown-linux-gnu \
+                --only-binary :all: \
+                --generate-hashes \
+                -o pkgs/hf-requirements.txt \
+                pkgs/hf.in; then
+                :
+              else
+                echo "::error::uv pip compile failed for hf $v"
+                failed=1
+                ok=0
+              fi
+            fi
+            if [ "$ok" -eq 1 ]; then
               nix-update --flake hf-deps --version "$v" --build
-            else
-              echo "::error::uv pip compile failed for hf $v"
-              failed=1
             fi
           fi
 
@@ -138,20 +147,28 @@ jobs:
           # the version and the FOD hash.
           v=$(latest_pypi ocrmypdf)
           if [ -n "$v" ] && [ "$v" != "null" ]; then
-            sed -i "s/^ocrmypdf==.*/ocrmypdf==$v/" pkgs/ocrmypdf.in
-            if nix run nixpkgs#uv -- pip compile \
-              --python-version 3.12 \
-              --python-platform x86_64-unknown-linux-gnu \
-              --index-strategy unsafe-best-match \
-              --only-binary :all: \
-              --generate-hashes \
-              --extra-index-url https://download.pytorch.org/whl/cu124 \
-              -o pkgs/ocrmypdf-requirements.txt \
-              pkgs/ocrmypdf.in; then
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' pkgs/ocrmypdf-deps.nix)
+            ok=1
+            if [ "$v" != "$cur" ]; then
+              sed -i "s/^ocrmypdf==.*/ocrmypdf==$v/" pkgs/ocrmypdf.in
+              if nix run nixpkgs#uv -- pip compile \
+                --python-version 3.12 \
+                --python-platform x86_64-unknown-linux-gnu \
+                --index-strategy unsafe-best-match \
+                --only-binary :all: \
+                --generate-hashes \
+                --extra-index-url https://download.pytorch.org/whl/cu124 \
+                -o pkgs/ocrmypdf-requirements.txt \
+                pkgs/ocrmypdf.in; then
+                :
+              else
+                echo "::error::uv pip compile failed for ocrmypdf $v"
+                failed=1
+                ok=0
+              fi
+            fi
+            if [ "$ok" -eq 1 ]; then
               nix-update --flake ocrmypdf-deps --version "$v" --build
-            else
-              echo "::error::uv pip compile failed for ocrmypdf $v"
-              failed=1
             fi
           fi
 
