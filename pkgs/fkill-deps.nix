@@ -16,6 +16,9 @@ pkgs.stdenv.mkDerivation {
   unpackPhase = ''
     runHook preUnpack
     tar -xzf $src --strip-components=1
+    # Pinned dependency tree: resolving ranges from the registry on every
+    # build made the FOD hash rot whenever any upstream dep released.
+    cp ${./fkill-bun.lock} bun.lock
     runHook postUnpack
   '';
 
@@ -23,7 +26,7 @@ pkgs.stdenv.mkDerivation {
     runHook preBuild
     export HOME=$TMPDIR/home
     mkdir -p $HOME
-    bun install --production --ignore-scripts --no-audit --no-fund
+    bun install --production --frozen-lockfile --ignore-scripts --no-audit --no-fund
     runHook postBuild
   '';
 

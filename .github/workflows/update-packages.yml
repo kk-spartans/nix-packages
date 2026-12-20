@@ -27,6 +27,10 @@ jobs:
 
       - name: Update packages
         id: update
+        env:
+          # Authenticate GitHub API calls (nix-update + the release lookups
+          # below) so they don't hit the 60 req/h unauthenticated rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
 
@@ -56,7 +60,7 @@ jobs:
           # Release archives behind custom attrs.
           nix-update --flake t3-unwrapped --use-github-releases --build
 
-          nightly=$(curl -fsSL "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30" \
+          nightly=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30" \
             | jq -r '[.[] | select(.tag_name | test("nightly"))][0].tag_name' \
             | sed 's/^v//')
           if [ -n "$nightly" ] && [ "$nightly" != "null" ]; then
@@ -64,7 +68,7 @@ jobs:
           fi
 
           # Per-arch binary release: pick the newest plain vX.Y.Z tag.
-          tb=$(curl -fsSL "https://api.github.com/repos/zenbu-labs/terminal-browser/releases?per_page=40" \
+          tb=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/zenbu-labs/terminal-browser/releases?per_page=40" \
             | jq -r '[.[] | select(.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))][0].tag_name' \
             | sed 's/^v//')
           if [ -n "$tb" ] && [ "$tb" != "null" ]; then
@@ -72,30 +76,70 @@ jobs:
             nix-update --flake terminal-browser-aarch64 --version "$tb"
           fi
 
+          # Regenerate a pinned bun.lock from the upstream npm tarball so the
+          # *-deps FOD stays reproducible as dependencies move.
+          regen_bun_lock() {
+            local pkg="$1" version="$2" out="$3" patch="$4"
+            local tmp
+            tmp=$(mktemp -d)
+            curl -fsSL "https://registry.npmjs.org/${pkg}/-/${pkg##*/}-${version}.tgz" -o "$tmp/pkg.tgz" || return 1
+            mkdir -p "$tmp/src" "$tmp/home"
+            tar -xzf "$tmp/pkg.tgz" -C "$tmp/src" --strip-components=1 || return 1
+            if [ "$patch" = "t1code" ]; then
+              sed -i 's/"effect": "catalog:"/"effect": "4.0.0-beta.73"/' "$tmp/src/package.json" || return 1
+            fi
+            ( cd "$tmp/src" && HOME="$tmp/home" nix run nixpkgs#bun -- install --lockfile-only --ignore-scripts --save-text-lockfile --no-audit --no-fund ) >/dev/null || return 1
+            cp "$tmp/src/bun.lock" "$out" || return 1
+            rm -rf "$tmp"
+          }
+
           # npm tarballs: the *-deps FOD owns version + src hash + outputHash.
-          for spec in fkill:fkill-cli portless:portless t1code:@maria_rcks/t1code; do
-            attr="${spec%%:*}"
-            pkg="${spec#*:}"
+          # spec = attr:pkg[:lockfile[:patch]]
+          for spec in \
+            "fkill:fkill-cli:pkgs/fkill-bun.lock" \
+            "portless:portless" \
+            "t1code:@maria_rcks/t1code:pkgs/t1code-bun.lock:t1code"; do
+            IFS=: read -r attr pkg lock patch <<< "$spec"
             v=$(latest_npm "$pkg")
-            [ -n "$v" ] && [ "$v" != "null" ] && nix-update --flake "$attr-deps" --version "$v" --build
+            [ -n "$v" ] && [ "$v" != "null" ] || continue
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' "pkgs/${attr}-deps.nix")
+            if [ -n "$lock" ] && [ "$v" != "$cur" ]; then
+              if regen_bun_lock "$pkg" "$v" "$lock" "$patch"; then
+                echo "regenerated $lock for $pkg $v"
+              else
+                echo "::error::failed to regenerate $lock for $pkg $v"
+                failed=1
+                continue
+              fi
+            fi
+            nix-update --flake "$attr-deps" --version "$v" --build
           done
 
           # PyPI: hf pins hf + huggingface-hub to the same version.
-          # Regenerate the hashed lock first so the FOD stays reproducible.
+          # Regenerate the hashed lock first so the FOD stays reproducible, but
+          # only when hf itself moves so transitive drift doesn't rot the hash.
           v=$(latest_pypi hf)
           if [ -n "$v" ] && [ "$v" != "null" ]; then
-            printf '%s\n' "hf==${v}" "huggingface-hub==${v}" > pkgs/hf.in
-            if nix run nixpkgs#uv -- pip compile \
-              --python-version 3.12 \
-              --python-platform x86_64-unknown-linux-gnu \
-              --only-binary :all: \
-              --generate-hashes \
-              -o pkgs/hf-requirements.txt \
-              pkgs/hf.in; then
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' pkgs/hf-deps.nix)
+            ok=1
+            if [ "$v" != "$cur" ]; then
+              printf '%s\n' "hf==${v}" "huggingface-hub==${v}" > pkgs/hf.in
+              if nix run nixpkgs#uv -- pip compile \
+                --python-version 3.12 \
+                --python-platform x86_64-unknown-linux-gnu \
+                --only-binary :all: \
+                --generate-hashes \
+                -o pkgs/hf-requirements.txt \
+                pkgs/hf.in; then
+                :
+              else
+                echo "::error::uv pip compile failed for hf $v"
+                failed=1
+                ok=0
+              fi
+            fi
+            if [ "$ok" -eq 1 ]; then
               nix-update --flake hf-deps --version "$v" --build
-            else
-              echo "::error::uv pip compile failed for hf $v"
-              failed=1
             fi
           fi
 
@@ -103,20 +147,28 @@ jobs:
           # the version and the FOD hash.
           v=$(latest_pypi ocrmypdf)
           if [ -n "$v" ] && [ "$v" != "null" ]; then
-            sed -i "s/^ocrmypdf==.*/ocrmypdf==$v/" pkgs/ocrmypdf.in
-            if nix run nixpkgs#uv -- pip compile \
-              --python-version 3.12 \
-              --python-platform x86_64-unknown-linux-gnu \
-              --index-strategy unsafe-best-match \
-              --only-binary :all: \
-              --generate-hashes \
-              --extra-index-url https://download.pytorch.org/whl/cu124 \
-              -o pkgs/ocrmypdf-requirements.txt \
-              pkgs/ocrmypdf.in; then
+            cur=$(sed -n 's/^  version = "\(.*\)";/\1/p' pkgs/ocrmypdf-deps.nix)
+            ok=1
+            if [ "$v" != "$cur" ]; then
+              sed -i "s/^ocrmypdf==.*/ocrmypdf==$v/" pkgs/ocrmypdf.in
+              if nix run nixpkgs#uv -- pip compile \
+                --python-version 3.12 \
+                --python-platform x86_64-unknown-linux-gnu \
+                --index-strategy unsafe-best-match \
+                --only-binary :all: \
+                --generate-hashes \
+                --extra-index-url https://download.pytorch.org/whl/cu124 \
+                -o pkgs/ocrmypdf-requirements.txt \
+                pkgs/ocrmypdf.in; then
+                :
+              else
+                echo "::error::uv pip compile failed for ocrmypdf $v"
+                failed=1
+                ok=0
+              fi
+            fi
+            if [ "$ok" -eq 1 ]; then
               nix-update --flake ocrmypdf-deps --version "$v" --build
-            else
-              echo "::error::uv pip compile failed for ocrmypdf $v"
-              failed=1
             fi
           fi
 

@@ -19,10 +19,13 @@ pkgs.stdenv.mkDerivation {
     cd $TMPDIR/package
     substituteInPlace package.json \
       --replace-fail '"effect": "catalog:"' '"effect": "4.0.0-beta.73"'
+    # Pinned dependency tree: resolving ranges from the registry on every
+    # build made the FOD hash rot whenever any upstream dep released.
+    cp ${./t1code-bun.lock} bun.lock
   '';
 
   buildPhase = ''
-    bun install --production --ignore-scripts --no-audit --no-fund
+    bun install --production --frozen-lockfile --ignore-scripts --no-audit --no-fund
   '';
 
   installPhase = ''
@@ -35,5 +38,5 @@ pkgs.stdenv.mkDerivation {
   '';
 
   outputHashMode = "recursive";
-  outputHash = "sha256-q6bDNkByuKPG+GEmEHoUGzCE4aQW6T6KscWbFqa5g6o=";
+  outputHash = "sha256-BCWdQRxhDVkdFdNclotFpQ3lAkYl+m67hiooKypb85o=";
 }
