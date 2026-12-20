@@ -27,6 +27,10 @@ jobs:
 
       - name: Update packages
         id: update
+        env:
+          # Authenticate GitHub API calls (nix-update + the release lookups
+          # below) so they don't hit the 60 req/h unauthenticated rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
 
@@ -56,7 +60,7 @@ jobs:
           # Release archives behind custom attrs.
           nix-update --flake t3-unwrapped --use-github-releases --build
 
-          nightly=$(curl -fsSL "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30" \
+          nightly=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30" \
             | jq -r '[.[] | select(.tag_name | test("nightly"))][0].tag_name' \
             | sed 's/^v//')
           if [ -n "$nightly" ] && [ "$nightly" != "null" ]; then
@@ -64,7 +68,7 @@ jobs:
           fi
 
           # Per-arch binary release: pick the newest plain vX.Y.Z tag.
-          tb=$(curl -fsSL "https://api.github.com/repos/zenbu-labs/terminal-browser/releases?per_page=40" \
+          tb=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/zenbu-labs/terminal-browser/releases?per_page=40" \
             | jq -r '[.[] | select(.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))][0].tag_name' \
             | sed 's/^v//')
           if [ -n "$tb" ] && [ "$tb" != "null" ]; then
