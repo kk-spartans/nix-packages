@@ -6,8 +6,8 @@
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "wacli";
-    rev = "b27e9184c8b2c068d2bd7cb5689079eb73a76b20";
-    hash = "sha256-XH6vp1nzHRkn+f2Nps0og23oKv54WYY6E5ZUFD7tlG4=";
+    rev = "8d7038b659e7036decae7746cc225f9a8e0cd671";
+    hash = "sha256-VVklZBNEycQ3FtE902jqBsEqzYEjY2gDKWqSdKhE7Eo=";
   };
 
   subPackages = [ "cmd/wacli" ];

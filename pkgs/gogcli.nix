@@ -6,8 +6,8 @@ pkgs.buildGoModule rec {
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "gogcli";
-    rev = "546dfb0fd4ee95a5529c2090cfd9469db20d15a7";
-    hash = "sha256-XgadHc4BsU1i8/6hAuIWMpVsGwzagB/4DCLM9uDyOic=";
+    rev = "3009faa6802889af11abf6c6e7158c18b76ee0d1";
+    hash = "sha256-Zo6nzE817thPaD3RgKbMdKk3PfAlQqlKQgvtTAi1xJA=";
   };
 
   subPackages = [ "cmd/gog" ];
