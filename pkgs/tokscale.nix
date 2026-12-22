@@ -1,14 +1,14 @@
 { pkgs }:
 pkgs.rustPlatform.buildRustPackage rec {
   pname = "tokscale";
-  version = "4.26.1";
+  version = "4.27.1";
 
   src = pkgs.fetchurl {
     url = "https://github.com/junhoyeo/tokscale/archive/v${version}.tar.gz";
-    hash = "sha256-uv/SRnY/GRD8Q30JwJklyZXIrdhjqWs4CEv5yJ1i5Nc=";
+    hash = "sha256-SWpBa30bHm1p0Efo75HRbmZkCkIGTHXAH0iB3WtQeYE=";
   };
 
-  cargoHash = "sha256-M7CINwAAAoP488jxrZAMp7FodClduj0t9Qo4uhWdxdM=";
+  cargoHash = "sha256-P+cydCTR7lMr2f/4ZvtgS6w5p8NbnhbzXK5al8TDJSk=";
 
   doCheck = false;
 
