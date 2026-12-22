@@ -1,13 +1,13 @@
 { pkgs }:
 pkgs.buildGoModule rec {
   pname = "gogcli";
-  version = "0.50.0-unstable-2026-12-21";
+  version = "0.50.0-unstable-2026-12-22";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "gogcli";
-    rev = "fc0d3b84550bbd46d1d7fdf8f86a8a4371ee2c80";
-    hash = "sha256-UKEhISeDpwoVkONw1LsqJk1wO12OW7vCv1985ZGAJKQ=";
+    rev = "18f0d5d9cb25e3518051a61e2e17e00eae1fcf30";
+    hash = "sha256-3OasS1YCB5F7YEYDu1ZZLWEccM4ASy3do8zLs9GbDjE=";
   };
 
   subPackages = [ "cmd/gog" ];

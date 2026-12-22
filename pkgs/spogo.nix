@@ -1,13 +1,13 @@
 { pkgs }:
 pkgs.buildGoModule rec {
   pname = "spogo";
-  version = "0.13.4-unstable-2026-12-21";
+  version = "0.14.0-unstable-2026-12-22";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "spogo";
-    rev = "7c927e852b286f8eadb4c7fd606de5210aac2c05";
-    hash = "sha256-HCnSGw6ph5RFhckcVaGICemzJ7gwmR6iBO3IB6gBnRs=";
+    rev = "390f461a9178ad48e6e4567ee4ec972cf79f6ce0";
+    hash = "sha256-A2ew/vwIpeMZ+wDPu2uENylYmxfGFJXU1nsCrc4OQZQ=";
   };
 
   subPackages = [ "cmd/spogo" ];
