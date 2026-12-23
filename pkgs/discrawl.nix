@@ -17,8 +17,8 @@ in
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "discrawl";
-    rev = "bf6c21f0267d0842db1f913c46411b203959cdd7";
-    hash = "sha256-OMAVdOsfKvdOM6LUnkfQYzXe1nLWdauB5lRv8G7NKyY=";
+    rev = "a8d7abe901a389c6e3c9f8f01bfca445ce6f707f";
+    hash = "sha256-jRjySjq0klskYyNf2NaOIS2h/1/2uOs0uc7MQGf1gAA=";
   };
 
   subPackages = [ "cmd/discrawl" ];
