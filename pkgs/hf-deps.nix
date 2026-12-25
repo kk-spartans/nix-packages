@@ -36,5 +36,5 @@ pkgs.stdenv.mkDerivation {
   installPhase = "true";
 
   outputHashMode = "recursive";
-  outputHash = "sha256-HIWxCq2BeASM8EyOViFszh6ZazKGV8AKz4eGgujEaiE=";
+  outputHash = "sha256-9a7r3okgNrp1DQViPWjE8o/+QprieQFtYalrq6I/K/k=";
 }
