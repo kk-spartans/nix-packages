@@ -1017,9 +1017,9 @@ nvidia-nvtx==13.0.85 \
     --hash=sha256:cb7780edb6b14107373c835bf8b72e7a178bac7367e23da7acb108f973f157a6 \
     --hash=sha256:d66ea44254dd3c6eacc300047af6e1288d2269dd072b417e0adffbf479e18519
     # via cuda-toolkit
-ocrmypdf==17.16.0 \
-    --hash=sha256:a9ee18f78b3a6f31888c6d003462cf6c4d0ee9174a333b9120d3bfd1c7ace3d4 \
-    --hash=sha256:e25ca86c09bb6658b938811757f34d8dcb1843ea41e4b88297a4a53ae4f0eb3b
+ocrmypdf==17.16.1 \
+    --hash=sha256:0c3633c8f3283a09baaf7eb095ce7f90adb80146496e5b803d413535995d112e \
+    --hash=sha256:e486ea75e3c510bc7ee40dc6bf1f1c88248f413e3956c7ceeabb11ad3ff81e5a
     # via
     #   -r pkgs/ocrmypdf.in
     #   ocrmypdf-easyocr

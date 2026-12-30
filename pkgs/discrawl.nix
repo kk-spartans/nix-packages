@@ -12,13 +12,13 @@ let
 in
 (pkgs.buildGoModule.override { inherit go; }) rec {
   pname = "discrawl";
-  version = "0.25.2-unstable-2026-12-29";
+  version = "0.25.2-unstable-2026-12-30";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
     repo = "discrawl";
-    rev = "d3fb3dc5e4caefe56efdceb483a954ea90f39cad";
-    hash = "sha256-5RKNo6i+yBEwrIt+8HabQYK3h6w/szjtJ37YBPpHRKg=";
+    rev = "c5b1f75eb2b2e9d68cee76ac8c6fc8a3fc0c840b";
+    hash = "sha256-DpzCfVuXeJwck3VdECeHKw8CYnrfidZATaahWRP6Y34=";
   };
 
   subPackages = [ "cmd/discrawl" ];

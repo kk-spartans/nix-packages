@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  version = "17.16.0";
+  version = "17.16.1";
 in
 pkgs.stdenv.mkDerivation {
   pname = "ocrmypdf-deps";
@@ -39,5 +39,5 @@ pkgs.stdenv.mkDerivation {
   installPhase = "true";
 
   outputHashMode = "recursive";
-  outputHash = "sha256-+l0WAVESxIkqvfRVwvbnFHeNB0dS/lrkl7j3vlJSFF4=";
+  outputHash = "sha256-wIjoxIgfNDVXiYD3XDtZsKAEnjqnSLHrgbam+0UqTss=";
 }
