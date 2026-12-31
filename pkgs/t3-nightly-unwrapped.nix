@@ -16,7 +16,11 @@ stdenv.mkDerivation rec {
     hash = "sha256-HIavCaxE2xF+eZlKK/4k46BtGLxwW4n65dtn1VL7CFA=";
   };
 
-  sourceRoot = "t3-${version}-linux-x64";
+  # The release archive unpacks to `t3-linux-x64/` (no version in the dir
+  # name), not `t3-${version}-linux-x64/`. Keep sourceRoot in sync with the
+  # actual extracted layout or the build fails with "No such file or directory"
+  # whenever the version bumps.
+  sourceRoot = "t3-linux-x64";
 
   # Node SEA: the node executable plus the appended application blob. Stripping
   # (or patching the ELF headers) corrupts the blob and the process dies with
