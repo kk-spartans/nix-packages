@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Evaluate flake (all systems)
+        run: nix flake check --no-build
+
+      # Build every x86_64-linux package. `nix flake check --no-build` only
+      # evaluates derivations, so a broken build (stale sourceRoot, bad hash,
+      # missing binary, ...) passes evaluation and can still land on main.
+      # Building here guarantees any committed state actually compiles, which
+      # is the regression guard this class of bug needs.
+      - name: Build all packages (x86_64-linux)
+        run: |
+          pkgs=$(nix eval --json '.#packages.x86_64-linux' \
+            | jq -r 'keys[]' \
+            | sed 's/^/.\#/' \
+            | tr '\n' ' ')
+          [ -n "$pkgs" ] || { echo "::error::no packages discovered"; exit 1; }
+          # shellcheck disable=SC2086
+          nix build $pkgs
