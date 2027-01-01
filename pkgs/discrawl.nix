@@ -12,7 +12,7 @@ let
 in
 (pkgs.buildGoModule.override { inherit go; }) rec {
   pname = "discrawl";
-  version = "0.25.2-unstable-2026-12-30";
+  version = "0.25.3-unstable-2026-12-30";
 
   src = pkgs.fetchFromGitHub {
     owner = "openclaw";
